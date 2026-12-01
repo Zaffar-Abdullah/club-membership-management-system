@@ -3,7 +3,7 @@
 ICE 3324 — Database Management Lab · Course teacher: Adnan Ibney Faruq (AIF)
 Team: Zaffar Abdullah (242-50-059, repository owner), Md. Abdulla Hasan (242-50-058), Mahmuda Anjum Shamme (242-50-056)
 
-**GitHub:** `<add final repository URL here>` · **Live demo:** `<add Vercel URL here>` · **Video:** `<add link here>`
+**GitHub:** `<add final repository URL here>` · **Live demo:** `https://club-membership-management-system-s.vercel.app` · **Video:** `<add link here>`
 
 ## Problem
 Paper-based or informal club membership handling causes incomplete applications, slow approvals, scattered records and hard-to-track certificates. This web application centralizes the workflow in a relational database: applicants apply online, admins review, approved members are searchable, and a digital certificate with a unique number is issued and verifiable.
