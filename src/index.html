@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Club Membership Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- AUTH -->
+  <section id="auth" class="auth">
+    <div class="auth-card">
+      <h1>Club Membership</h1>
+      <p class="muted">Apply online, track your application, get a digital certificate.</p>
+      <div class="seg" role="tablist">
+        <button type="button" data-auth="login" class="on">Log in</button>
+        <button type="button" data-auth="register">Create account</button>
+        <button type="button" data-auth="verify">Verify certificate</button>
+      </div>
+
+      <form id="loginForm" class="stack" data-pane="login">
+        <label>Email<input id="liEmail" type="email" autocomplete="username" required></label>
+        <label>Password<input id="liPw" type="password" autocomplete="current-password" required></label>
+        <button class="btn" id="loginBtn">Log in</button>
+      </form>
+
+      <form id="regForm" class="stack" data-pane="register" hidden>
+        <label>Full name<input id="rgName" required minlength="2" maxlength="80" autocomplete="name"></label>
+        <label>Phone (optional)<input id="rgPhone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel"></label>
+        <label>Email<input id="rgEmail" type="email" required autocomplete="email"></label>
+        <label>Password (min 8 characters)<input id="rgPw" type="password" required minlength="8" autocomplete="new-password"></label>
+        <button class="btn" id="regBtn">Create account</button>
+      </form>
+
+      <form id="pubVerifyForm" class="stack" data-pane="verify" hidden>
+        <label>Certificate number<input id="pvNo" placeholder="CMS-2026-01001" required></label>
+        <button class="btn" id="pvBtn">Verify</button>
+        <div id="pvResult"></div>
+      </form>
+      <p id="authMsg" class="msg" role="status"></p>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <section id="app" hidden>
+    <header class="top">
+      <strong class="brand">Club Membership</strong>
+      <nav id="nav"></nav>
+      <span class="who"><span id="who" class="muted"></span> <button class="btn small ghost" id="logout">Log out</button></span>
+    </header>
+    <main id="view" aria-live="polite"></main>
+  </section>
+
+  <dialog id="dlg"></dialog>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

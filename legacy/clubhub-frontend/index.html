@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClubHub – Club Management Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- LOGIN / SIGN UP -->
+  <section id="auth" class="auth">
+    <form id="authForm" class="auth-card">
+      <h1>ClubHub</h1>
+      <p class="muted">Sign in to your club portal</p>
+      <div class="seg">
+        <button type="button" data-mode="member" class="on">Member login</button>
+        <button type="button" data-mode="admin">Admin login</button>
+      </div>
+      <input id="fullName" placeholder="Full name (sign up only)">
+      <input id="email" type="email" placeholder="Email" required>
+      <input id="pw" type="password" placeholder="Password (min 6 characters)" minlength="6" required>
+      <button class="btn" type="submit">Log in</button>
+      <button class="btn ghost" type="button" id="signupBtn">Create member account</button>
+      <p id="authMsg" class="msg"></p>
+    </form>
+  </section>
+
+  <!-- APP -->
+  <section id="app" hidden>
+    <header class="top">
+      <strong>ClubHub</strong>
+      <nav id="nav">
+        <button data-tab="dash" class="on needs-member">Dashboard <span id="badge" class="badge"
+            hidden>0</span></button>
+        <button data-tab="clubs">Clubs</button>
+        <button data-tab="apps" class="admin-only">Applications</button>
+        <button data-tab="post" class="admin-only">Post notice</button>
+        <button class="needs-member" data-tab="events">Events</button>
+        <button class="needs-member" data-tab="members">Members</button>
+        <button class="needs-member" data-tab="chat">Chat</button>
+        <button data-tab="stats" class="admin-only">Stats</button>
+        <button data-tab="profile">Profile</button>
+      </nav>
+      <span><span id="who" class="muted"></span> <button class="btn small ghost" id="logout">Log out</button></span>
+    </header>
+
+    <main>
+      <div id="tab-dash" class="tab">
+        <h2>Club notices</h2>
+        <div id="notices"></div>
+      </div>
+
+      <div id="tab-clubs" class="tab" hidden>
+        <div id="lockNote" class="panel note" hidden>
+          <h3>Welcome! Your membership is not active yet</h3>
+          <p>Apply to a club below. When the club admin approves your application you will receive a <b>Membership
+              ID</b> in your profile and can use notices, events, members and chat.</p>
+        </div>
+        <form id="clubForm" class="panel admin-only">
+          <h3>Create a club</h3>
+          <input id="clubName" placeholder="Club name" required>
+          <input id="clubDesc" placeholder="Short description">
+          <button class="btn">Create club</button>
+        </form>
+        <h2>All clubs</h2>
+        <div id="clubList"></div>
+      </div>
+
+      <div id="tab-apps" class="tab" hidden>
+        <h2>Membership applications</h2>
+        <div id="appList"></div>
+      </div>
+
+      <div id="tab-post" class="tab" hidden>
+        <form id="noticeForm" class="panel">
+          <h3>Post a notice to club members</h3>
+          <select id="noticeClub" required></select>
+          <input id="noticeTitle" placeholder="Title" required>
+          <textarea id="noticeBody" rows="5" placeholder="Notice details" required></textarea>
+          <button class="btn">Post notice</button>
+        </form>
+      </div>
+
+      <div id="tab-chat" class="tab" hidden>
+        <h2>Club chat</h2>
+        <select id="chatClub"></select>
+        <div id="chatBox" class="chat"></div>
+        <form id="chatForm" class="chat-in">
+          <label class="attach" title="Attach image or file">📎<input type="file" id="chatFile" hidden></label>
+          <input id="chatInput" placeholder="Type a message" autocomplete="off">
+          <button class="btn">Send</button>
+        </form>
+      </div>
+
+      <div id="tab-events" class="tab" hidden>
+        <h2>Events</h2>
+        <div id="cal" class="panel"></div>
+        <form id="eventForm" class="panel admin-only">
+          <h3>Create an event</h3>
+          <select id="eventClub" required></select>
+          <input id="eventTitle" placeholder="Event title" required>
+          <input id="eventWhen" type="datetime-local" required>
+          <input id="eventWhere" placeholder="Location">
+          <textarea id="eventDesc" rows="3" placeholder="Details"></textarea>
+          <button class="btn">Create event</button>
+        </form>
+        <div id="eventList"></div>
+      </div>
+
+      <div id="tab-members" class="tab" hidden>
+        <h2>Club members</h2>
+        <select id="memClub"></select>
+        <div id="memList"></div>
+      </div>
+
+      <div id="tab-stats" class="tab" hidden>
+        <h2>Club statistics</h2>
+        <div id="stats"></div>
+      </div>
+
+      <div id="tab-profile" class="tab" hidden>
+        <form id="profileForm" class="panel">
+          <h3>My profile</h3>
+          <input id="pEmail" disabled>
+          <input id="pName" placeholder="Full name" required>
+          <textarea id="pBio" rows="3" placeholder="A short bio"></textarea>
+          <button class="btn">Save profile</button>
+        </form>
+        <div id="myMemberships" class="member-only">
+          <h3>My club memberships</h3>
+          <div id="myClubsList"></div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,45 @@
+erDiagram
+  PROFILES ||--o{ APPLICATIONS : submits
+  MEMBERSHIP_CATEGORIES ||--o{ APPLICATIONS : classifies
+  APPLICATIONS ||--o| CERTIFICATES : "may receive"
+  PROFILES ||--o{ ADMIN_ACTIONS : "performs as admin"
+  APPLICATIONS ||--o{ ADMIN_ACTIONS : "is audited by"
+  PROFILES {
+    uuid id PK "same as auth.users.id"
+    text full_name
+    text email UK
+    text phone
+    text role "member or admin"
+    timestamptz created_at
+  }
+  MEMBERSHIP_CATEGORIES {
+    int category_id PK
+    text category_name UK
+    text description
+    boolean is_active
+  }
+  APPLICATIONS {
+    bigint application_id PK
+    uuid user_id FK
+    int category_id FK
+    text motivation
+    timestamptz submitted_at
+    text status "pending, approved, rejected"
+    text admin_remark
+    timestamptz reviewed_at
+    uuid reviewed_by FK
+  }
+  CERTIFICATES {
+    bigint certificate_id PK
+    bigint application_id FK "unique"
+    text certificate_no UK
+    date issue_date
+  }
+  ADMIN_ACTIONS {
+    bigint action_id PK
+    uuid admin_user_id FK
+    bigint application_id FK
+    text action
+    text remarks
+    timestamptz action_date
+  }
