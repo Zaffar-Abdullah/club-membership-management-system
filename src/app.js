@@ -9,6 +9,7 @@ const must = res => { if (res.error) throw res.error; return res.data; };
 const PHONE_RE = /^[0-9+() -]{7,20}$/;
 
 let user = null, profile = null, current = null;
+let leaveHook = null;   // a module (e.g. chat) can register a clean-up function that runs when the user leaves its page
 const isAdmin = () => profile?.role === 'admin';
 
 let toastTimer;
@@ -87,26 +88,37 @@ async function enter(u) {
   buildNav(); show(isAdmin() ? 'dash' : 'apply');
 }
 function leave() {
+  runLeaveHook();
   user = profile = current = null;
   $('#app').hidden = true; $('#auth').hidden = false; $('#view').innerHTML = ''; authMsg();
+  $('[data-auth=login]').click();                                   // always come back to the Log in form
+  ['#liPw', '#rgPw'].forEach(id => { $(id).value = ''; });          // never leave a typed password on the screen
 }
 
 // ================= NAV / ROUTER =================
 const NAV = {
-  member: [['apply', 'My application'], ['cert', 'My certificate'], ['profile', 'Profile'], ['verify', 'Verify certificate']],
-  admin: [['dash', 'Dashboard'], ['apps', 'Applications'], ['members', 'Members'], ['audit', 'Audit log'], ['verify', 'Verify certificate']]
+  member: [['apply', 'My application'], ['cert', 'My certificate'], ['notices', 'Notices'], ['chat', 'Chat'], ['profile', 'Profile'], ['verify', 'Verify certificate']],
+  admin: [['dash', 'Dashboard'], ['apps', 'Applications'], ['members', 'Members'], ['notices', 'Notices'], ['chat', 'Chat'], ['audit', 'Audit log'], ['verify', 'Verify certificate']]
 };
 const VIEWS = { apply: vApply, cert: vCert, profile: vProfile, verify: vVerify, dash: vDash, apps: vApps, members: vMembers, audit: vAudit };
 
+// ---- module registry: notices.js and chat.js plug their pages in here (see window.CMS at the bottom) ----
+const moduleViews = {};
+const viewFor = name => VIEWS[name] || moduleViews[name];
+function runLeaveHook() { if (leaveHook) { try { leaveHook(); } catch (e) { console.warn(e); } leaveHook = null; } }
+
 function buildNav() {
-  $('#nav').innerHTML = NAV[isAdmin() ? 'admin' : 'member'].map(([k, l]) => `<button data-view="${k}">${l}</button>`).join('');
+  // a tab only appears when its page exists, so a module that is not installed never shows a dead button
+  const items = NAV[isAdmin() ? 'admin' : 'member'].filter(([k]) => viewFor(k));
+  $('#nav').innerHTML = items.map(([k, l]) => `<button data-view="${k}">${l}</button>`).join('');
   $('#nav').querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.view));
 }
 async function show(name) {
+  runLeaveHook();
   current = name;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.view === name));
   $('#view').innerHTML = '<p class="muted pad">Loading…</p>';
-  try { await VIEWS[name](); }
+  try { await viewFor(name)(); }
   catch (e) { if (current === name) $('#view').innerHTML = `<div class="panel err"><b>Could not load data.</b><p>${esc(friendly(e))}</p><button class="btn small" id="retry">Retry</button></div>`; $('#retry') && ($('#retry').onclick = () => show(name)); }
 }
 const view = html => { $('#view').innerHTML = html; };
@@ -134,8 +146,8 @@ async function vApply() {
       <label>Why do you want to join? (optional, max 1000)<textarea id="apWhy" rows="4" maxlength="1000"></textarea></label>
       <button class="btn" id="apBtn">Submit application</button></form>`;
   }
-  const hist = history.length ? `<div class="panel"><h3>Previous applications</h3><table><tr><th>Category</th><th>Submitted</th><th>Status</th><th>Remark</th></tr>
-    ${history.map(a => `<tr><td>${esc(a.category_name)}</td><td>${fmt(a.submitted_at)}</td><td>${chip(a.status)}</td><td>${esc(a.admin_remark)}</td></tr>`).join('')}</table></div>` : '';
+  const hist = history.length ? `<div class="panel"><h3>Previous applications</h3><div class="scroll"><table><tr><th>Category</th><th>Submitted</th><th>Status</th><th>Remark</th></tr>
+    ${history.map(a => `<tr><td>${esc(a.category_name)}</td><td>${fmt(a.submitted_at)}</td><td>${chip(a.status)}</td><td>${esc(a.admin_remark)}</td></tr>`).join('')}</table></div></div>` : '';
   view(top + hist);
   document.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); show(a.dataset.go); });
   const f = $('#applyForm');
@@ -195,8 +207,8 @@ async function vDash() {
   const tile = (n, l, k) => `<div class="tile ${k}"><b>${n}</b><span>${l}</span></div>`;
   view(`<h2>Dashboard</h2><div class="tiles">${tile(c.pending, 'Pending', 'pending')}${tile(c.approved, 'Approved', 'approved')}${tile(c.rejected, 'Rejected', 'rejected')}${tile(c.total, 'Total applications', '')}${tile(c.certificates, 'Certificates issued', '')}</div>
     <div class="panel"><div class="row"><h3>Recent applications</h3><button class="btn small ghost" id="goApps">View all</button></div>
-    ${apps.length ? `<table><tr><th>Applicant</th><th>Category</th><th>Submitted</th><th>Status</th></tr>${apps.slice(0, 6).map(a =>
-      `<tr><td>${esc(a.full_name)}</td><td>${esc(a.category_name)}</td><td>${fmt(a.submitted_at)}</td><td>${chip(a.status)}</td></tr>`).join('')}</table>` : '<p class="muted">No applications yet.</p>'}</div>
+    ${apps.length ? `<div class="scroll"><table><tr><th>Applicant</th><th>Category</th><th>Submitted</th><th>Status</th></tr>${apps.slice(0, 6).map(a =>
+      `<tr><td>${esc(a.full_name)}</td><td>${esc(a.category_name)}</td><td>${fmt(a.submitted_at)}</td><td>${chip(a.status)}</td></tr>`).join('')}</table></div>` : '<p class="muted">No applications yet.</p>'}</div>
     <div class="panel"><h3>Applications per category</h3>${Object.entries(byCat).map(([k, v]) => `<div class="bar"><span>${esc(k)}</span><i style="width:${v / Math.max(...Object.values(byCat)) * 100}%"></i><b>${v}</b></div>`).join('') || '<p class="muted">No data.</p>'}</div>`);
   $('#goApps').onclick = () => show('apps');
 }
@@ -286,4 +298,15 @@ async function vAudit() {
     : '<p class="muted pad">No admin actions yet.</p>'}`);
 }
 
+// ================= MODULE API =================
+// notices.js and chat.js use these helpers and register their own pages with CMS.register(name, viewFunction).
+window.CMS = {
+  sb, esc, fmt, must, guard, toast, friendly, view, chip, isAdmin, show,
+  user: () => user,
+  profile: () => profile,
+  register(name, fn) { moduleViews[name] = fn; },
+  onLeave(fn) { leaveHook = fn; }     // run fn when the user opens another page or logs out
+};
+
 sb.auth.getSession();
+
