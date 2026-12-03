@@ -3,16 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Apply for club membership online, track your application and get a verifiable digital certificate.">
+  <meta name="theme-color" content="#f6f4ee">
   <title>Club Membership Management System</title>
   <link rel="stylesheet" href="style.css">
+  <!-- theme.js runs first so the saved Light/Dark choice is applied before the page is drawn -->
+  <script src="theme.js"></script>
 </head>
 <body>
-  <!-- AUTH -->
-  <section id="auth" class="auth">
+  <noscript><p style="padding:1rem">This website needs JavaScript. Please enable it and reload the page.</p></noscript>
+
+  <!-- LOGIN / REGISTER / VERIFY (one section is visible at a time) -->
+  <section id="auth" class="auth" aria-label="Sign in">
     <div class="auth-card">
       <h1>Club Membership</h1>
       <p class="muted">Apply online, track your application, get a digital certificate.</p>
-      <div class="seg" role="tablist">
+      <div class="seg" role="group" aria-label="Choose what you want to do">
         <button type="button" data-auth="login" class="on">Log in</button>
         <button type="button" data-auth="register">Create account</button>
         <button type="button" data-auth="verify">Verify certificate</button>
@@ -41,21 +47,24 @@
     </div>
   </section>
 
-  <!-- APP -->
+  <!-- APP (shown after login; only the page chosen in the menu is drawn inside <main>) -->
   <section id="app" hidden>
     <header class="top">
       <strong class="brand">Club Membership</strong>
-      <nav id="nav"></nav>
+      <nav id="nav" aria-label="Main menu"></nav>
       <span class="who"><span id="who" class="muted"></span> <button class="btn small ghost" id="logout">Log out</button></span>
     </header>
     <main id="view" aria-live="polite"></main>
   </section>
 
   <dialog id="dlg"></dialog>
-  <div id="toast" class="toast" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>
+  <!-- feature modules: each one adds a page to the menu by itself (they must come after app.js) -->
+  <script src="notices.js"></script>
+  <script src="chat.js"></script>
 </body>
 </html>
